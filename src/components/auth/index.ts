@@ -1,1 +1,2 @@
-﻿// src/components/auth exports
+﻿// Auth components
+export { SplashScreen } from './SplashScreen';
