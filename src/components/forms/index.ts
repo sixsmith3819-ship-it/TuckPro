@@ -1,1 +1,3 @@
-﻿// src/components/forms exports
+﻿// Form components
+export { ResponsiveForm } from './ResponsiveForm';
+export type {} from './ResponsiveForm';
