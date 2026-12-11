@@ -20,3 +20,7 @@ export type { Employee, EmployeeFormData, EmployeeStoreState } from './employeeS
 export { useStockStore } from './stockStore';
 export type { StockStoreState } from './stockStore';
 
+
+export { useCartStore } from './cartStore';
+export type { CartStoreState } from './cartStore';
+
