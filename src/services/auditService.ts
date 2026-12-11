@@ -7,9 +7,9 @@
  * Records are immutable once written to audit_logs table.
  */
 
+import { v4 as uuid } from 'uuid';
 import { getDatabase } from '../database';
 import { audit_logs } from '../database/schema';
-import { v4 as uuid } from 'uuid';
 
 // ============================================================================
 // TYPES
@@ -220,6 +220,82 @@ export async function getRecentAuthEvents(
 }
 
 // ============================================================================
+// INVENTORY AUDIT LOGGING
+// ============================================================================
+
+/**
+ * Log an inventory operation to the audit_logs table.
+ *
+ * Covers product create/update/delete and stock receiving/adjustment events.
+ * Maps the extended `actionType` values ('stock_receive', 'stock_adjust') to
+ * the 'update' action_type stored in the database.
+ *
+ * Never throws — failures are logged to console only so the caller's
+ * transaction is not disrupted.
+ *
+ * @param params.businessId  - Business context
+ * @param params.userId      - User performing the action
+ * @param params.actionType  - Logical action type
+ * @param params.tableName   - Table affected (e.g. 'products', 'stock_movements')
+ * @param params.recordId    - Primary key of the affected row
+ * @param params.oldValues   - Snapshot before the change (optional)
+ * @param params.newValues   - Snapshot after the change (optional)
+ * @param params.description - Human-readable description (optional)
+ */
+export async function createInventoryAuditLog(params: {
+  businessId: string;
+  userId: string;
+  actionType: 'create' | 'update' | 'delete' | 'stock_receive' | 'stock_adjust';
+  tableName: string;
+  recordId: string;
+  oldValues?: Record<string, unknown>;
+  newValues?: Record<string, unknown>;
+  description?: string;
+}): Promise<void> {
+  try {
+    const db = getDatabase();
+
+    // Map extended action types to the enum accepted by audit_logs
+    let dbActionType: 'create' | 'update' | 'delete';
+    switch (params.actionType) {
+      case 'create':
+        dbActionType = 'create';
+        break;
+      case 'delete':
+        dbActionType = 'delete';
+        break;
+      case 'update':
+      case 'stock_receive':
+      case 'stock_adjust':
+      default:
+        dbActionType = 'update';
+    }
+
+    const auditRecord = {
+      id: uuid(),
+      business_id: params.businessId,
+      user_id: params.userId,
+      table_name: params.tableName,
+      record_id: params.recordId,
+      action_type: dbActionType,
+      old_values: params.oldValues ? JSON.stringify(params.oldValues) : null,
+      new_values: params.newValues ? JSON.stringify(params.newValues) : null,
+      change_description: params.description ?? null,
+      ip_address: null,
+      created_at: new Date().toISOString(),
+    };
+
+    await db.insert(audit_logs).values(auditRecord);
+
+    console.log(
+      `[AUDIT] ${params.actionType} on ${params.tableName} (${params.recordId}) — User: ${params.userId}`
+    );
+  } catch (error) {
+    console.error('[AUDIT] Failed to log inventory event:', error);
+  }
+}
+
+// ============================================================================
 // EXPORT AUDIT SERVICE
 // ============================================================================
 
@@ -229,4 +305,5 @@ export default {
   logPasswordChanged,
   getUserAuditLogs,
   getRecentAuthEvents,
+  createInventoryAuditLog,
 };
