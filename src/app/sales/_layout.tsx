@@ -1,11 +1,11 @@
 /**
  * Sales Stack Layout
  *
- * Phase 5 Part 1 — Expo Router stack navigator for all sales screens.
- * Entry point: /sales → SalesScreen
+ * Phase 5 — Expo Router stack navigator for all sales screens.
+ * Header colour: green (#10B981) — distinct from inventory blue (#3B82F6).
  *
- * Header colour is green (#10B981) to visually distinguish from the
- * inventory stack (blue #3B82F6).
+ * Part 1: index (SalesScreen)
+ * Part 2: checkout (CheckoutScreen), sale-success (SaleSuccessScreen)
  */
 
 import { Stack } from 'expo-router';
@@ -19,16 +19,35 @@ export default function SalesLayout() {
         headerTitleStyle: { fontWeight: '700' },
       }}
     >
+      {/* Part 1 — Sales Interface */}
       <Stack.Screen
         name="index"
         options={{ title: 'Sales', headerLargeTitle: false }}
       />
+
+      {/* Part 2 — Checkout */}
       <Stack.Screen
-        name="payment-placeholder"
+        name="checkout"
         options={{
-          title: 'Payment',
+          title: 'Checkout',
           presentation: 'modal',
         }}
+      />
+
+      {/* Part 2 — Sale Success (back navigation disabled) */}
+      <Stack.Screen
+        name="sale-success"
+        options={{
+          title: 'Sale Complete',
+          headerBackVisible: false,
+          gestureEnabled: false,
+        }}
+      />
+
+      {/* Legacy placeholder — redirects to checkout on mount */}
+      <Stack.Screen
+        name="payment-placeholder"
+        options={{ title: 'Payment', presentation: 'modal', headerShown: false }}
       />
     </Stack>
   );

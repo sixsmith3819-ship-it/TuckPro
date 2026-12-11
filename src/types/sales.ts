@@ -85,3 +85,72 @@ export interface SaleFormData {
   totals: CartTotals;
   saleDiscountInput: DiscountInput | null;
 }
+
+// ============================================================================
+// PHASE 5 PART 2 — CHECKOUT TYPES
+// ============================================================================
+
+/**
+ * One payment leg in a split (or single) payment.
+ * amountMinor is what the customer pays via this method.
+ */
+export interface PaymentLeg {
+  method: 'cash' | 'mobile_money' | 'card' | 'other';
+  /** Amount in minor units (> 0) */
+  amountMinor: number;
+}
+
+/**
+ * Everything the checkout screen passes to saleService.commitSale().
+ */
+export interface CheckoutFormData {
+  /** Cart snapshot — from cartStore.getSaleFormData() */
+  saleFormData: SaleFormData;
+  /** One or more payment legs — must sum to >= totalPayable unless isPartialPayment */
+  legs: PaymentLeg[];
+  /** True when amountTendered < totalPayable (credit / partial sale) */
+  isPartialPayment: boolean;
+  /** Optional free-text note for the sale record */
+  notes?: string;
+}
+
+/**
+ * Returned by saleService.commitSale() on success.
+ * Passed as a JSON route param to SaleSuccessScreen.
+ */
+export interface SaleCommitResult {
+  saleId: string;
+  transactionNumber: string;
+  totalAmount: number;        // minor units
+  currency: 'USD' | 'ZWG';
+  paymentStatus: 'paid' | 'partial' | 'unpaid';
+  primaryMethod: 'cash' | 'mobile_money' | 'card' | 'other';
+  legs: PaymentLeg[];
+  saleDate: string;           // YYYY-MM-DD
+  itemCount: number;
+  unitCount: number;
+}
+
+/**
+ * Describes one cart item that failed stock pre-validation.
+ */
+export interface InsufficientStockItem {
+  productId: string;
+  productName: string;
+  requested: number;
+  available: number;
+  unit: string;
+}
+
+/**
+ * Thrown by validateStockBeforeCommit() when at least one item
+ * exceeds available DB stock.
+ */
+export class InsufficientStockError extends Error {
+  items: InsufficientStockItem[];
+  constructor(items: InsufficientStockItem[]) {
+    super('Insufficient stock for one or more items');
+    this.name = 'InsufficientStockError';
+    this.items = items;
+  }
+}

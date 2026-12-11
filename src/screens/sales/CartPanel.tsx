@@ -12,21 +12,20 @@
  *   - CartTotals (subtotal, discount, total, proceed button)
  */
 
-import React from 'react';
-import {
-  Alert,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useCartStore } from '@/stores/cartStore';
 import { CartItemRow } from '@/components/sales/CartItemRow';
 import { CartTotals } from '@/components/sales/CartTotals';
-import { formatCurrency } from '@/utils/currency';
+import { useCartStore } from '@/stores/cartStore';
 import type { CartItem } from '@/types/sales';
+import { formatCurrency } from '@/utils/currency';
+import { useNavigation } from '@react-navigation/native';
+import {
+    Alert,
+    FlatList,
+    Text,
+    TouchableOpacity,
+    View,
+    ViewStyle,
+} from 'react-native';
 
 export interface CartPanelProps {
   /** true when screen width < 768 — shows pill toggle and compact styling */
@@ -72,7 +71,7 @@ export function CartPanel({ isPhone, style }: CartPanelProps) {
 
   // ── Proceed to payment ─────────────────────────────────────────
   const handleProceed = () => {
-    navigation.navigate('sales/payment-placeholder');
+    navigation.navigate('sales/checkout');
   };
 
   // ── Render a cart item row ─────────────────────────────────────
